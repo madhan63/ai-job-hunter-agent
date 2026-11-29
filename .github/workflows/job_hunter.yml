@@ -1,1 +1,98 @@
-job_hunter
+@echo off
+setlocal enabledelayedexpansion
+title AI Job Hunter Agent - One-Click Launcher
+
+echo ============================================================
+echo   AI Job Hunter Agent - Setup ^& Launch (Windows)
+echo ============================================================
+
+cd /d "%~dp0"
+
+:: 1. Locate Python (prefer Python 3.12 if installed, otherwise default python)
+set PY_CMD=
+where py >nul 2>nul
+if %errorlevel%==0 (
+    py -3.12 --version >nul 2>nul
+    if !errorlevel!==0 (
+        set PY_CMD=py -3.12
+    ) else (
+        set PY_CMD=py
+    )
+) else (
+    where python >nul 2>nul
+    if !errorlevel!==0 (
+        set PY_CMD=python
+    )
+)
+
+if "%PY_CMD%"=="" (
+    echo [ERROR] Python is not installed or not in PATH. Please install Python 3.12+ first.
+    pause
+    exit /b 1
+)
+echo [1/5] Using Python: %PY_CMD%
+
+:: 2. Create virtual environment if missing
+if not exist "venv\Scripts\python.exe" (
+    echo [2/5] Creating virtual environment...
+    %PY_CMD% -m venv venv
+    if errorlevel 1 (
+        echo [ERROR] Failed to create virtual environment.
+        pause
+        exit /b 1
+    )
+) else (
+    echo [2/5] Virtual environment already exists.
+)
+
+:: 3. Install/verify dependencies
+echo [3/5] Installing required Python packages...
+venv\Scripts\python.exe -m pip install --upgrade pip --quiet
+if exist "requirements.txt" (
+    venv\Scripts\python.exe -m pip install -r requirements.txt --quiet
+) else (
+    venv\Scripts\python.exe -m pip install fastapi uvicorn openai httpx beautifulsoup4 pydantic python-dotenv python-multipart pypdf --quiet
+)
+if errorlevel 1 (
+    echo [ERROR] Package installation failed. Check your internet connection or Python version.
+    pause
+    exit /b 1
+)
+
+:: 4. Load .env file if present, or prompt for API key once and save it
+if exist ".env" (
+    echo [4/5] Loading environment variables from .env...
+    for /f "usebackq tokens=1,* delims==" %%A in (".env") do (
+        if not "%%A"=="" if not "%%A:~0,1%"=="#" set "%%A=%%B"
+    )
+)
+
+if "%GEMINI_API_KEY%"=="" if "%OPENAI_API_KEY%"=="" (
+    echo.
+    set /p GEMINI_API_KEY="Enter your GEMINI_API_KEY (or press Enter to skip): "
+    if not "!GEMINI_API_KEY!"=="" (
+        echo GEMINI_API_KEY=!GEMINI_API_KEY!>> .env
+        echo Saved GEMINI_API_KEY to .env for future runs.
+    )
+)
+
+if "%SERPAPI_KEY%"=="" if "%SEARCHAPI_KEY%"=="" (
+    echo [INFO] Optional: Add SERPAPI_KEY or SEARCHAPI_KEY to .env for multi-board Google Jobs search.
+)
+
+:: 5. Print local IPv4 for mobile access and open browser
+echo.
+echo [5/5] Starting AI Job Hunter Server...
+echo       Laptop URL : http://localhost:8000
+for /f "tokens=2 delims=:" %%I in ('ipconfig ^| findstr /i "IPv4"') do (
+    set IP_ADDR=%%I
+    set IP_ADDR=!IP_ADDR: =!
+    echo       Mobile URL : http://!IP_ADDR!:8000
+)
+echo.
+echo Press CTRL+C in this window to stop the agent.
+echo ============================================================
+
+start "" http://localhost:8000
+venv\Scripts\python.exe -m uvicorn app:app --host 0.0.0.0 --port 8000
+pause
