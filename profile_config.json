@@ -1,0 +1,40 @@
+{
+  "candidate": {
+    "full_name": "Madhan Mohan Konam",
+    "first_name": "Madhan Mohan",
+    "last_name": "Konam",
+    "email": "konam.madhanmohan@gmail.com",
+    "phone": "+91 7386683918",
+    "location": "Hyderabad, Telangana, India",
+    "linkedin": "https://www.linkedin.com/in/konam-madhan-mohan/",
+    "github": "https://github.com/madhan63",
+    "current_company": "DBS Tech India",
+    "current_title": "Analyst - Full-Stack Software Engineer",
+    "total_experience_years": 5,
+    "notice_period_days": 60,
+    "notice_period_text": "60 days (2 months)",
+    "expected_ctc_lpa": 26,
+    "willing_to_relocate": true,
+    "preferred_locations": [
+      "Hyderabad",
+      "Bengaluru"
+    ],
+    "resume_path": "./Madhan_Mohan_Konam_SDE2_Resume-v2.docx"
+  },
+  "search_preferences": {
+    "roles": [
+      "SDE 2 Java",
+      "Senior Software Engineer Java Spring Boot",
+      "Full Stack Developer Java Angular",
+      "Backend Engineer Java Microservices"
+    ],
+    "locations": [
+      "Hyderabad",
+      "Bengaluru"
+    ],
+    "hours_old": 24,
+    "results_per_query": 15,
+    "min_match_score": 75,
+    "auto_submit": false
+  }
+}

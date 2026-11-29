@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.venv/
+.venv312/
+venv/
+uploads/
+applied_jobs.json
+jobs_report_*.json
+.env
